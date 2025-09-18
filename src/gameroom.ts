@@ -45,6 +45,9 @@ export class GameRoom implements DurableObject {
     this.gameState.playerIds.push(playerId);
     this.gameState.players[playerId] = { ws, hp: 100 };
 
+    // 接続してきたクライアントに、あなたのIDはこれだと伝える
+    ws.send(JSON.stringify({ type: 'identity', playerId: playerId }));
+
     ws.addEventListener('message', async (msg) => {
       try {
         const data = JSON.parse(msg.data as string);

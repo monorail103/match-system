@@ -117,17 +117,23 @@ const clientHtml = `
         log('Received: ' + JSON.stringify(data));
 
         switch(data.type) {
+          case 'identity':
+            myPlayerId = data.playerId;
+            log('You are ' + myPlayerId);
+            // IDに応じて表示を更新
+            if (myPlayerId === 'playerA') {
+              document.querySelector('#playerA h3').textContent = 'Player A (You)';
+              document.querySelector('#playerB h3').textContent = 'Player B (Opponent)';
+            } else {
+              document.querySelector('#playerA h3').textContent = 'Player A (Opponent)';
+              document.querySelector('#playerB h3').textContent = 'Player B (You)';
+            }
+            break;
           case 'gameStart':
             // 最初に受け取ったstateUpdateで自分のIDを判定する
             gameStatusEl.textContent = data.message;
             break;
           case 'stateUpdate':
-            if (!myPlayerId) {
-                // 最初のstateUpdateで自分がどちらか判定する
-                // （簡易的な方法。本来はサーバーから明示的にIDを教えてもらうのが望ましい）
-                myPlayerId = 'playerA';
-                log('You are Player A');
-            }
             updateGameState(data);
             break;
           case 'gameOver':
