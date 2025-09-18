@@ -48,9 +48,6 @@ export class Matchmaker implements DurableObject {
       opponentWs.send(JSON.stringify({ type: 'matched', roomUrl: roomUrl }));
       ws.send(JSON.stringify({ type: 'matched', roomUrl: roomUrl }));
       
-      // マッチングが済んだソケットは役目を終えたので閉じる
-      opponentWs.close(1000, 'Matched');
-      ws.close(1000, 'Matched');
 
     } else {
       // --- 待機中のプレイヤーがいなかった場合 ---
