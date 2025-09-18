@@ -22,14 +22,25 @@ export class GameRoom implements DurableObject {
   }
 
   async fetch(request: Request) {
-    // MatchmakerからWebSocketを受け取るための特別なリクエストを処理
-    if (request.headers.get('Upgrade') === 'websocket') {
-      // Hibernatable WebSocket APIを使ってWebSocketを受け取る
-      const pair = new WebSocketPair();
-      await this.handleSession(pair[1]);
-      return new Response(null, { status: 101, webSocket: pair[0] });
+    const upgradeHeader = request.headers.get('Upgrade');
+    if (upgradeHeader !== 'websocket') {
+      return new Response('Expected Upgrade: websocket', { status: 426 });
     }
-    return new Response('Not found', { status: 404 });
+
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+
+    // サーバー側のWebSocketを accept() して通信可能な状態にする
+    server.accept();
+
+    // accept() した後のWebSocketをハンドラに渡す
+    this.handleSession(server);
+
+    // クライアント側のWebSocketをレスポンスとして返す
+    return new Response(null, {
+      status: 101,
+      webSocket: client,
+    });
   }
 
   // WebSocket接続を処理するメインのメソッド

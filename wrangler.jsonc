@@ -24,7 +24,7 @@
 				"class_name": "Matchmaker"
 			},
 			{
-				"name": "GAMEROOM",
+				"name": "GAME_ROOM",
 				"class_name": "GameRoom"
 			}
 		]
